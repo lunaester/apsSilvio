@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de IMC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(160deg, #e8f4fd 0%, #f0f8ff 50%, #ddeeff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      color: #1a5c96;
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 0.25rem;
+    }
+
+    .sub {
+      text-align: center;
+      color: #5b8ab8;
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      letter-spacing: 0.04em;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      border: 1px solid #cce3f5;
+      padding: 1.6rem 1.8rem;
+      margin-bottom: 1rem;
+      backdrop-filter: blur(6px);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #3a6d9e;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border: 1.5px solid #a8cfea;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: 'Nunito', sans-serif;
+      color: #1a3a5c;
+      background: #f5fbff;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input:focus {
+      border-color: #2e86c1;
+      background: #fff;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .error {
+      color: #c0392b;
+      font-size: 0.78rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, #2e86c1, #1a5c96);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 16px rgba(46, 134, 193, 0.3);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(46, 134, 193, 0.45);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 0.65rem;
+      background: transparent;
+      color: #2e86c1;
+      border: 1.5px solid #2e86c1;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.65rem;
+      transition: background 0.2s;
+    }
+
+    .btn-reset:hover {
+      background: #e8f4fd;
+    }
+
+    /* Result card */
+    .result {
+      display: none;
+      border-radius: 16px;
+      padding: 1.4rem 1.6rem;
+      margin-top: 1rem;
+      border-left: 5px solid;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result.ideal {
+      background: #e6f7ed;
+      border-color: #27ae60;
+      color: #1a6b3c;
+    }
+
+    .result.abaixo {
+      background: #fff8e1;
+      border-color: #f0b429;
+      color: #7a5a00;
+    }
+
+    .result.obesidade {
+      background: #fde8e8;
+      border-color: #e74c3c;
+      color: #8b1a1a;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .ideal    .result-icon { background: rgba(39, 174, 96, 0.15); }
+    .abaixo   .result-icon { background: rgba(240, 180, 41, 0.15); }
+    .obesidade .result-icon { background: rgba(231, 76, 60, 0.15); }
+
+    .result-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .result-imc {
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    .result-msg {
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .name-greeting {
+      font-weight: 700;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.78rem;
+      color: #7aaac8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Calculadora de IMC</h1>
+    <p class="sub">Índice de Massa Corporal</p>
+
+    <div class="card">
+      <div class="field">
+        <label for="nome">Seu nome</label>
+        <input type="text" id="nome" placeholder="Ex: Maria" maxlength="40" />
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="altura">Altura (m)</label>
+          <input type="number" id="altura" placeholder="Ex: 1.72" step="0.01" min="0.5" max="2.5" />
+          <span class="error" id="err-altura">Altura inválida (0.5 – 2.5 m)</span>
+        </div>
+        <div>
+          <label for="peso">Peso (kg)</label>
+          <input type="number" id="peso" placeholder="Ex: 68.5" step="0.1" min="1" max="500" />
+          <span class="error" id="err-peso">Peso inválido (1 – 500 kg)</span>
+        </div>
+      </div>
+
+      <button class="btn" onclick="calcular()">&#9654; Calcular IMC</button>
+      <button class="btn-reset" onclick="resetar()">&#8635; Limpar</button>
+    </div>
+
+    <div class="result" id="resultado">
+      <div class="result-header">
+        <div class="result-icon" id="res-icon"></div>
+        <div>
+          <div class="result-title" id="res-titulo"></div>
+          <div class="result-imc" id="res-imc"></div>
+        </div>
+      </div>
+      <div class="result-msg" id="res-msg"></div>
+    </div>
+
+    <footer>Calculadora de IMC &mdash; feito com carinho 💙</footer>
+  </div>
+
+  <script>
+    function calcular() {
+      const nome      = document.getElementById('nome').value.trim() || 'Você';
+      const alturaRaw = document.getElementById('altura').value;
+      const pesoRaw   = document.getElementById('peso').value;
+      const ea        = document.getElementById('err-altura');
+      const ep        = document.getElementById('err-peso');
+
+      ea.style.display = 'none';
+      ep.style.display = 'none';
+
+      const altura = parseFloat(alturaRaw);
+      const peso   = parseFloat(pesoRaw);
+      let ok = true;
+
+      if (!alturaRaw || isNaN(altura) || altura < 0.5 || altura > 2.5) {
+        ea.style.display = 'block';
+        ok = false;
+      }
+      if (!pesoRaw || isNaN(peso) || peso < 1 || peso > 500) {
+        ep.style.display = 'block';
+        ok = false;
+      }
+      if (!ok) return;
+
+      const imc    = peso / (altura * altura);
+      const imcStr = imc.toFixed(2);
+      const res    = document.getElementById('resultado');
+      res.className = 'result';
+
+      let classe, icon, titulo, msg;
+
+      if (imc < 18.5) {
+        classe = 'abaixo';
+        icon   = '⚖';
+        titulo = 'Abaixo do peso ideal';
+        msg    = `<span class="name-greeting">${nome},</span>
+                  o resultado indica que você está abaixo da faixa considerada adequada para sua estatura.
+                  É importante avaliar possíveis causas e adotar medidas que favoreçam uma nutrição adequada
+                  e o fortalecimento do organismo. Recomenda-se acompanhamento profissional para garantir
+                  a recuperação saudável do peso corporal.`;
+      } else if (imc <= 24.9) {
+        classe = 'ideal';
+        icon   = '✓';
+        titulo = 'Peso ideal';
+        msg    = `<span class="name-greeting">${nome},</span>
+                  você se encontra dentro de uma faixa considerada adequada para sua estatura, o que indica
+                  um equilíbrio corporal satisfatório. Recomenda-se a manutenção de hábitos saudáveis,
+                  incluindo alimentação equilibrada e prática regular de atividades físicas, visando a
+                  preservação da saúde e da qualidade de vida.`;
+      } else {
+        classe = 'obesidade';
+        icon   = '!';
+        titulo = 'Acima do peso ideal';
+        msg    = `<span class="name-greeting">${nome},</span>
+                  você apresenta um índice acima da faixa considerada ideal, o que pode estar associado
+                  a riscos à saúde. É recomendável a adoção gradual de hábitos mais saudáveis, como
+                  reeducação alimentar e prática regular de exercícios físicos, preferencialmente com
+                  orientação profissional, visando à melhoria do bem-estar geral.`;
+      }
+
+      res.classList.add(classe);
+      document.getElementById('res-icon').textContent  = icon;
+      document.getElementById('res-titulo').textContent = titulo;
+      document.getElementById('res-imc').textContent    = `IMC: ${imcStr} kg/m²`;
+      document.getElementById('res-msg').innerHTML      = msg;
+      res.style.display = 'block';
+      res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetar() {
+      ['nome', 'altura', 'peso'].forEach(id => document.getElementById(id).value = '');
+      ['err-altura', 'err-peso'].forEach(id => document.getElementById(id).style.display = 'none');
+      const res = document.getElementById('resultado');
+      res.style.display = 'none';
+      res.className = 'result';
+    }
+
+    // Permite pressionar Enter para calcular
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') calcular();
+    });
+  </script>
+
+</body>
+</html>
